@@ -1,0 +1,61 @@
+
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif;text-align:center;padding:25px}
+h1{font-size:48px;color:#8be04e;margin-top:100px}
+p{color:#b7c5ce;font-size:18px}
+button{background:#8be04e;color:#14200f;border:0;border-radius:14px;padding:17px 25px;font-size:18px;font-weight:bold;margin:10px}
+.panel{display:none;background:#1b2a35;padding:25px;border-radius:18px;margin:25px auto;max-width:600px}
+.car{font-size:65px;margin:30px}
+</style>
+</head>
+<body>
+<h1>RC WORLD</h1>
+<p>FAHR LOS. ENTDECKE MEHR.</p>
+
+<div id="home">
+<button onclick="show('game')">▶ SPIELEN</button>
+<button onclick="show('modes')">SPIELMODI</button>
+</div>
+
+<div id="modes" class="panel">
+<h2>Spielmodi</h2>
+<p>🌍 Freeroam</p>
+<p>🏁 Rennen</p>
+<p>🛠 Kreativmodus</p>
+<p>🚗 Garage</p>
+<button onclick="show('home')">Zurück</button>
+</div>
+
+<div id="game" class="panel">
+<h2>Testfahrt</h2>
+<div class="car" id="car">🏎️</div>
+<button onclick="move(-15)">←</button>
+<button onclick="move(15)">→</button>
+<button onclick="show('home')">Menü</button>
+<p id="status">Bereit!</p>
+</div>
+
+<script>
+function show(id){
+document.getElementById('home').style.display='none';
+document.getElementById('modes').style.display='none';
+document.getElementById('game').style.display='none';
+if(id==='home')document.getElementById('home').style.display='block';
+else document.getElementById(id).style.display='block';
+}
+let position=0;
+function move(amount){
+position+=amount;
+document.getElementById('car').style.transform='translateX('+position+'px)';
+document.getElementById('status').textContent='Du fährst!';
+}
+</script>
+</body>
+</html>

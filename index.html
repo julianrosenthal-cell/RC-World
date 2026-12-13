@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC WORLD</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif;text-align:center}
+header{padding:22px;background:#172632}
+h1{font-size:38px;margin:5px;color:#36d7ff;letter-spacing:3px}
+button{border:0;border-radius:12px;padding:14px 22px;margin:7px;background:#24bce8;color:#07141b;font-size:17px;font-weight:bold}
+button:active{background:#fff}
+section{padding:15px}
+#game{display:none}
+canvas{width:100%;max-width:700px;background:#426b43;border:3px solid #718b91;border-radius:12px;touch-action:none}
+.controls{display:flex;justify-content:center;gap:25px;margin:12px}
+.control{width:85px;height:65px;font-size:27px;touch-action:none}
+#status{color:#bceeff}
+</style>
+</head>
+<body>
+<header>
+<h1>RC WORLD</h1>
+<p>Deine Welt. Dein RC-Car.</p>
+</header>
+
+<section id="menu">
+<h2>Willkommen in RC WORLD</h2>
+<p>Bereit für deine nächste Fahrt?</p>
+<button onclick="startGame()">▶ SPIELEN</button>
+<h3>Spielmodi</h3>
+<button onclick="showMode('Freeroam')">Freeroam</button>
+<button onclick="showMode('Rennen')">Rennen</button>
+<button onclick="showMode('Kreativmodus')">Kreativmodus</button>
+<button onclick="showMode('Garage')">Garage</button>
+<p id="mode"></p>
+</section>
+
+<section id="game">
+<h2>TESTFAHRT</h2>
+<p id="status">Fahre mit deinem RC-Car!</p>
+<canvas id="track" width="700" height="440"></canvas>
+<div class="controls">
+<button class="control" id="left">◀</button>
+<button class="control" id="gas">▲</button>
+<button class="control" id="right">▶</button>
+</div>
+<button onclick="backToMenu()">MENÜ</button>
+</section>
+
+<script>
+const canvas=document.getElementById("track");
+const ctx=canvas.getContext("2d");
+let car={x:350,y:220,angle:0,speed:0};
+let keys={left:false,right:false,gas:false};
+let running=false;
+
+function showMode(name){
+ document.getElementById("mode").textContent="Ausgewählt: "+name;
+}
+
+function startGame(){
+ document.getElementById("menu").style.display="none";
+ document.getElementById("game").style.display="block";
+ running=true;
+ draw();
+}
+
+function backToMenu(){
+ running=false;
+ document.getElementById("game").style.display="none";
+ document.getElementById("menu").style.display="block";
+}
+
+function control(id,key){
+ const el=document.getElementById(id);
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();keys[key]=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(event=>{
+  el.addEventListener(event,()=>keys[key]=false);
+ });
+}
+control("left","left");
+control("right","right");
+control("gas","gas");
+
+function draw(){
+ if(!running)return;
+
+ ctx.clearRect(0,0,700,440);
+
+ // Wiese
+ ctx.fillStyle="#426b43";
+ ctx.fillRect(0,0,700,440);
+
+ // Rennstrecke
+ ctx.fillStyle="#555b60";
+ ctx.beginPath();
+ ctx.roundRect(65,45,570,350,90);
+ ctx.fill();
+
+ // Streckenmarkierung
+ ctx.strokeStyle="#ffffff";
+ ctx.lineWidth=4;
+ ctx.setLineDash([18,14]);
+ ctx.beginPath();
+ ctx.roundRect(85,65,530,310,75);
+ ctx.stroke();
+ ctx.setLineDash([]);
+
+ // Startlinie
+ ctx.fillStyle="white";
+ for(let i=0;i<8;i++){
+  ctx.fillRect(345,48+i*7,30,7);
+ }
+
+ // Bäume
+ for(let i=0;i<12;i++){
+  let x=(i*83+25)%680;
+  let y=(i*137+20)%420;
+  if((x<65||x>635)||(y<45||y>395)){
+   ctx.fillStyle="#28552c";
+   ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();
+  }
+ }
+
+ // Auto bewegen
+ if(keys.gas)car.speed=Math.min(car.speed+0.12,4);
+ else car.speed*=0.97;
+
+ if(keys.left)car.angle-=0.045;
+ if(keys.right)car.angle+=0.045;
+
+ car.x+=Math.cos(car.angle)*car.speed;
+ car.y+=Math.sin(car.angle)*car.speed;
+
+ // Begrenzung
+ car.x=Math.max(15,Math.min(685,car.x));
+ car.y=Math.max(15,Math.min(425,car.y));
+
+ // RC-Car zeichnen
+ ctx.save();
+ ctx.translate(car.x,car.y);
+ ctx.rotate(car.angle);
+ ctx.fillStyle="#111";
+ ctx.fillRect(-18,-12,9,7);
+ ctx.fillRect(9,-12,9,7);
+ ctx.fillRect(-18,5,9,7);
+ ctx.fillRect(9,5,9,7);
+ ctx.fillStyle="#13cfff";
+ ctx.fillRect(-16,-9,32,18);
+ ctx.fillStyle="#fff";
+ ctx.fillRect(3,-6,8,12);
+ ctx.restore();
+
+ document.getElementById("status").textContent=
+ "Geschwindigkeit: "+Math.round(car.speed*25)+" km/h";
+
+ requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

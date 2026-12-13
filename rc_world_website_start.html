@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>RC WORLD – Prototyp</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2a35;--accent:#8be04e;--muted:#a9bac5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#29404c,#101820 55%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{width:min(920px,100%);margin:auto;padding:22px 18px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-weight:950;letter-spacing:2px;font-size:clamp(23px,6vw,36px)}.logo span{color:var(--accent)}
+.pill{color:var(--accent);border:1px solid #547d42;border-radius:99px;padding:7px 11px;font-size:12px}
+.hero{margin:12vh auto 0;text-align:center;max-width:680px}.eyebrow{color:var(--accent);letter-spacing:3px;font-size:12px;font-weight:800}
+h1{font-size:clamp(42px,10vw,76px);line-height:.98;margin:14px 0}.sub{color:var(--muted);font-size:17px;line-height:1.5}
+button{border:0;border-radius:14px;padding:15px 20px;font-size:16px;font-weight:850;cursor:pointer;background:var(--accent);color:#14200f;min-height:50px}
+button.secondary{background:#30434f;color:white;border:1px solid #4b626f}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.panel{display:none;margin:34px auto 0;max-width:760px;background:#1b2a35;border:1px solid #3a505d;border-radius:22px;padding:22px}
+.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:18px}
+.tile{background:#263a46;border:1px solid #405967;border-radius:16px;padding:18px;text-align:left;min-height:100px}
+.tile strong{display:block;margin-bottom:7px}.tile small{color:var(--muted)}
+#driveArea{height:300px;background:linear-gradient(#82a9a0 0 42%,#596b54 42% 100%);border-radius:16px;position:relative;overflow:hidden;margin:16px 0}
+.track{position:absolute;left:8%;right:8%;top:48%;height:130px;transform:translateY(-50%);border:5px solid #c8c8b9;border-radius:45%;background:#68747a}
+.car{position:absolute;left:48%;top:48%;width:45px;height:26px;border-radius:8px;background:#8be04e;border:3px solid #263a20;transform:translate(-50%,-50%)}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.hint{color:var(--muted);font-size:13px}
+footer{text-align:center;color:#8296a1;font-size:12px;margin-top:40px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">RC <span>WORLD</span></div><div class="pill">WEB-PROTOTYP</div></header>
+<section class="hero" id="home">
+<div class="eyebrow">DEINE RC-WELT WARTET</div>
+<h1>FAHR LOS.<br><span style="color:var(--accent)">ENTDECKE MEHR.</span></h1>
+<p class="sub">Erkunde die Welt, teste RC-Cars und entdecke verschiedene Spielmodi.</p>
+<div class="actions"><button id="play">▶ SPIELEN</button><button class="secondary" id="modesBtn">SPIELMODI</button></div>
+</section>
+<section class="panel" id="modes">
+<h2>Spielmodi</h2><p class="sub">Wähle einen Bereich aus. Das sind zunächst Vorschauen des Projekts.</p>
+<div class="grid">
+<div class="tile"><strong>🌍 Freeroam</strong><small>Frei durch die Welt fahren</small></div>
+<div class="tile"><strong>🏁 Rennen</strong><small>Strecken und Zeitfahren</small></div>
+<div class="tile"><strong>🛠 Kreativmodus</strong><small>Eigene Strecken bauen</small></div>
+<div class="tile"><strong>🚗 Garage</strong><small>Deine RC-Cars ansehen</small></div>
+</div><div class="actions"><button class="secondary" id="back1">Zurück</button></div>
+</section>
+<section class="panel" id="game">
+<h2>Testfahrt</h2><p class="sub">Ein kleiner Fahr-Prototyp zum Ausprobieren. Tippe auf die Pfeile, um das Auto zu bewegen.</p>
+<div id="driveArea"><div class="track"></div><div class="car" id="car"></div></div>
+<div class="controls"><button class="secondary" id="left">← Links</button><button class="secondary" id="forward">↑ Vorwärts</button><button class="secondary" id="right">Rechts →</button></div>
+<p class="hint" id="status">Bereit für die Testfahrt.</p>
+<div class="actions"><button class="secondary" id="back2">Zurück zum Menü</button></div>
+</section>
+<footer>RC WORLD · Früher Prototyp – noch kein vollständiges 3D-Spiel</footer>
+</main>
+<script>
+const home=document.getElementById('home'),modes=document.getElementById('modes'),game=document.getElementById('game');
+function show(which){home.style.display=which==='home'?'block':'none';modes.classList.toggle('active',which==='modes');game.classList.toggle('active',which==='game')}
+document.getElementById('play').addEventListener('click',()=>show('game'));
+document.getElementById('modesBtn').addEventListener('click',()=>show('modes'));
+document.getElementById('back1').addEventListener('click',()=>show('home'));
+document.getElementById('back2').addEventListener('click',()=>show('home'));
+let x=48,y=48,angle=0;const car=document.getElementById('car');
+function update(){car.style.left=x+'%';car.style.top=y+'%';car.style.transform=`translate(-50%,-50%) rotate(${angle}deg)`}
+document.getElementById('left').addEventListener('click',()=>{angle-=15;update();document.getElementById('status').textContent='Du lenkst nach links.'});
+document.getElementById('right').addEventListener('click',()=>{angle+=15;update();document.getElementById('status').textContent='Du lenkst nach rechts.'});
+document.getElementById('forward').addEventListener('click',()=>{x=Math.max(12,Math.min(88,x+Math.sin(angle*Math.PI/180)*3));y=Math.max(12,Math.min(88,y-Math.cos(angle*Math.PI/180)*3));update();document.getElementById('status').textContent='Das RC-Car fährt ein Stück vorwärts.'});
+</script>
+</body></html>
